@@ -1,13 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Icon } from '@/components/ui/Icons'
 import { SERVICES } from '@/lib/constants'
-import { Button } from '@/components/ui/Button'
 import Link from 'next/link'
 
-export default function ContactPage() {
+// Separate component that uses useSearchParams
+function ContactFormContent() {
   const searchParams = useSearchParams()
   
   // Get all parameters from URL
@@ -112,7 +112,7 @@ export default function ContactPage() {
   const bannerMessage = getBannerMessage()
 
   return (
-    <div className="pt-17.5">
+    <>
       {/* Banner for returning users */}
       {bannerMessage && (
         <div className="bg-primary/10 border-b border-primary/20 px-6 py-3 text-center">
@@ -124,7 +124,7 @@ export default function ContactPage() {
         </div>
       )}
 
-      <div className="bg-linear-to-br from-bg via-surface to-[#e6e7e9] px-6 py-20 md:py-24 text-center grid-bg">
+      <div className="bg-gradient-to-br from-bg via-surface to-[#e6e7e9] px-6 py-20 md:py-24 text-center grid-bg">
         <div className="section-label inline-flex mx-auto">Get In Touch</div>
         <h1 className="text-4xl md:text-5xl lg:text-6xl max-w-4xl mx-auto mb-4">
           Let's Build Something <span className="gradient-text">Great Together</span>
@@ -142,7 +142,7 @@ export default function ContactPage() {
 
       <section className="max-w-7xl mx-auto px-6 py-20 md:py-24">
         <div className="grid lg:grid-cols-2 gap-12 items-start">
-          {/* Contact Info - Same as before */}
+          {/* Contact Info */}
           <div>
             <h2 className="text-2xl mb-6">Contact Information</h2>
             {[
@@ -251,7 +251,7 @@ export default function ContactPage() {
                 <button 
                   onClick={submit}
                   disabled={loading}
-                  className="w-full py-3.5 rounded-lg text-sm font-semibold text-white bg-linear-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-3.5 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? "Sending..." : "Send Message"}
                 </button>
@@ -260,6 +260,56 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+    </>
+  )
+}
+
+// Loading fallback component
+function ContactFormLoading() {
+  return (
+    <div className="glass p-8 md:p-10 rounded-xl">
+      <div className="animate-pulse">
+        <div className="h-8 bg-gray-200 rounded w-48 mb-7"></div>
+        <div className="grid md:grid-cols-2 gap-4 mb-4">
+          <div className="h-12 bg-gray-200 rounded"></div>
+          <div className="h-12 bg-gray-200 rounded"></div>
+        </div>
+        <div className="h-12 bg-gray-200 rounded mb-4"></div>
+        <div className="h-12 bg-gray-200 rounded mb-4"></div>
+        <div className="h-32 bg-gray-200 rounded mb-6"></div>
+        <div className="h-14 bg-gray-200 rounded"></div>
+      </div>
+    </div>
+  )
+}
+
+// Main page component with Suspense
+export default function ContactPage() {
+  return (
+    <div className="pt-[70px]">
+      <Suspense fallback={
+        <div className="max-w-7xl mx-auto px-6 py-20 md:py-24">
+          <div className="grid lg:grid-cols-2 gap-12 items-start">
+            <div className="animate-pulse">
+              <div className="h-8 bg-gray-200 rounded w-48 mb-6"></div>
+              <div className="space-y-6">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="flex gap-3.5">
+                    <div className="w-10.5 h-10.5 rounded-xl bg-gray-200"></div>
+                    <div className="flex-1">
+                      <div className="h-3 bg-gray-200 rounded w-20 mb-2"></div>
+                      <div className="h-4 bg-gray-200 rounded w-40"></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <ContactFormLoading />
+          </div>
+        </div>
+      }>
+        <ContactFormContent />
+      </Suspense>
     </div>
   )
 }

@@ -1,7 +1,7 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'  // ← Added Viewport import
 import { Syne, DM_Sans } from 'next/font/google'
 import './globals.css'
-import ClientWrapper from '../components/shared/ClientWrapper'  // ← Changed to '../components/'
+import ClientWrapper from '../components/shared/ClientWrapper'
 
 const syne = Syne({ 
   subsets: ['latin'], 
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   description: 'Enterprise-grade technology solutions helping African businesses compete and thrive in the digital economy.',
   keywords: 'software development, web development, mobile apps, cloud solutions, cybersecurity, AI solutions, IT consulting, Ghana, Africa',
   authors: [{ name: 'Prospixel Digital' }],
-  viewport: 'width=device-width, initial-scale=1',
+  // viewport removed from here - moved to separate export below
   openGraph: {
     title: 'Prospixel Digital | Enterprise Technology Solutions',
     description: 'Enterprise-grade technology solutions helping African businesses compete and thrive in the digital economy.',
@@ -47,6 +47,12 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+}
+
+// ← Separate viewport export (required in Next.js 15+)
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
